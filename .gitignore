@@ -3,3 +3,5 @@ src/crivo
 *.ppm
 .DS_Store
 src/segmentado
+src/millerrabin
+src/janela

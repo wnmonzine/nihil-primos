@@ -1,0 +1,15 @@
+// Miller-Rabin determinístico para todo inteiro positivo de 64 bits.
+// Lê um número por linha da entrada padrão e diz se é primo.
+//
+//   echo 9223372036854775783 | nihil run src/millerrabin.nihil
+
+@ "../lib/aritmetica.nihil";
+
+n? = 0;
+<< n;
+* n != _ {
+    v = n || 0;
+    >> $v;
+    eh_primo(v) { >> " primo\n"; } || { >> " composto\n"; }
+    << n;
+}

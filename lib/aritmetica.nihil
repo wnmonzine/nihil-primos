@@ -1,0 +1,106 @@
+// Aritmética modular em 64 bits, sem inteiros de 128 bits.
+//
+// O INT do Nihil é com sinal e dá a volta em 64 bits. Soma, subtração e o
+// produto baixo são iguais com e sem sinal; só a comparação e o deslocamento
+// à direita precisam de cuidado para tratar um valor como sem sinal.
+// Válido para 1 < n < 2^63 (todo INT positivo).
+
+MIN64 = 0x8000000000000000;
+M32 = 0xFFFFFFFF;
+
+// a < b, lendo os dois como sem sinal
+ult(a = 0, b = 0) { : (a ^ MIN64) < (b ^ MIN64); }
+
+// deslocamento lógico (o >> do Nihil é aritmético); 1 <= k <= 63
+shr(x = 0, k = 1) { : (x >> k) & ((1 << (64 - k)) - 1); }
+
+// (a + b) mod n, para 0 <= a, b < n, sem estourar
+addmod(a = 0, b = 0, n = 0) {
+    a >= n - b { : a - (n - b); }
+    : a + b;
+}
+
+// ---- 1) mulmod por duplicação: simples, ~63 iterações ----
+mulmod_dup(a = 0, b = 0, n = 0) {
+    r = 0;
+    a = a % n;
+    * b > 0 {
+        b & 1 == 1 { r = addmod(r, a, n); }
+        a = addmod(a, a, n);
+        b = b >> 1;
+    }
+    : r;
+}
+
+// ---- 2) Montgomery: R = 2^64, sem divisão no laço ----
+
+// 64 bits altos do produto sem sinal a*b (montado com metades de 32 bits)
+mulhi(a = 0, b = 0) {
+    a0 = a & M32; a1 = shr(a, 32);
+    b0 = b & M32; b1 = shr(b, 32);
+    p00 = a0 * b0; p01 = a0 * b1; p10 = a1 * b0; p11 = a1 * b1;
+    meio = shr(p00, 32) + (p01 & M32) + (p10 & M32);
+    : p11 + shr(p01, 32) + shr(p10, 32) + shr(meio, 32);
+}
+
+// n' com n·n' ≡ -1 (mod 2^64), para n ímpar
+nlinha(n = 0) {
+    inv = n;                         // Newton: dobra os bits corretos a cada passo
+    5 { inv = inv * (2 - n * inv); } // 3 -> 6 -> 12 -> 24 -> 48 -> 96 bits
+    : -inv;
+}
+
+// R mod n, com R = 2^64
+r_mod(n = 0) {
+    r1 = (0x7FFFFFFFFFFFFFFF % n + 1) % n;   // 2^63 mod n
+    : addmod(r1, r1, n);
+}
+
+// REDC(a*b) = a*b/R mod n, com a e b no domínio de Montgomery
+montmul(a = 0, b = 0, n = 0, nl = 0) {
+    lo = a * b;
+    q = lo * nl;
+    t = mulhi(a, b) + mulhi(q, n);
+    lo != 0 { t = t + 1; }           // vai-um de lo + baixo(q*n), que soma 0 mod 2^64
+    ult(t, n) == false { t = t - n; }
+    : t;
+}
+
+// ---- Miller-Rabin determinístico ----
+// As 12 primeiras bases primas bastam para todo n < 3,3·10^24
+// (Sorenson e Webster, 2015), o que cobre todo INT.
+BASES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
+
+eh_primo(n = 0) {
+    n < 2 { : false; }
+    BASES : b { n == b { : true; } n % b == 0 { : false; } }
+    d = n - 1;
+    s = 0;
+    * d & 1 == 0 { d = d >> 1; s = s + 1; }
+    nl = nlinha(n);
+    um = r_mod(n);                   // 1 no domínio de Montgomery
+    r2 = mulmod_dup(um, um, n);      // R² mod n, para converter
+    menos_um = n - um;               // -1 no domínio de Montgomery
+    BASES : b {
+        // x = b^d mod n
+        x = um;
+        base = montmul(b, r2, n, nl);
+        e = d;
+        * e > 0 {
+            e & 1 == 1 { x = montmul(x, base, n, nl); }
+            base = montmul(base, base, n, nl);
+            e = e >> 1;
+        }
+        x != um && x != menos_um {
+            i = 1;
+            achou = false;
+            * i < s && achou == false {
+                x = montmul(x, x, n, nl);
+                x == menos_um { achou = true; }
+                i = i + 1;
+            }
+            achou == false { : false; }
+        }
+    }
+    : true;
+}
