@@ -1,17 +1,35 @@
 # nihil-primos
 
+[![testes](https://github.com/wnmonzine/nihil-primos/actions/workflows/testes.yml/badge.svg)](https://github.com/wnmonzine/nihil-primos/actions/workflows/testes.yml)
+
 Estudo de números primos escrito em [Nihil](https://nihil-lang.dev), uma linguagem
 sem palavras-chave que compila direto para código de máquina nativo.
 
 ## Como rodar
 
-Requer Nihil **4.19.0** ou mais novo (`nihil version`), que traz a biblioteca `std:math`.
+Roda em Linux (x86_64 e arm64) e macOS (Apple Silicon). Requer Nihil **4.19.0** ou mais
+novo (`nihil version`), que traz a biblioteca `std:math`.
 
 ```sh
 curl -fsSL https://nihil-lang.dev/install.sh | sh
 nihil run src/crivo.nihil
 echo 1000000000 | nihil run src/segmentado.nihil   # N pela entrada padrão (padrão: 10^10)
 ```
+
+## Testes
+
+`testes/rodar.sh` compila os 10 programas e confere a saída de cada um, com entradas pequenas,
+contra `testes/esperado/` (imagens pelo sha256). Leva poucos segundos. O CI roda a suíte em
+Linux x86_64, Linux arm64 e macOS, com e sem otimizações (`NIHIL_O0=1`), usando o Nihil fixado
+em `ferramentas/nihil-versao.txt`:
+
+```sh
+testes/rodar.sh                                          # com o nihil do PATH
+NIHILC="$(ferramentas/instalar-nihil.sh)" testes/rodar.sh  # com a versão fixada, sha256 conferido
+```
+
+A saída é a mesma, byte a byte, nas três plataformas, inclusive os números de ponto flutuante:
+`sqrt` e `ln` da `std:math` são escritos em Nihil, sem depender da libm do sistema.
 
 ## Programas
 

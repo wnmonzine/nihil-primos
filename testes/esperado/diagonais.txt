@@ -1,0 +1,9 @@
+K = 10000
+
+polinomio                          primos   esperado   razao  vs impares
+4k^2 + 1        (diagonal NO)        1558        572    2.72        1.36
+4k^2 - 2k + 1   (diagonal NE)        1272        572    2.22        1.11
+4k^2 + 2k + 1   (diagonal SO)        1308        571    2.28        1.14
+(2k + 1)^2      (diagonal SE)           0        571     0.0         0.0
+4k^2 + 4k + 3   (outra)               817        572    1.42        0.71
+k^2 + k + 41    (Euler)              4149        622    6.66        3.33
