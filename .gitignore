@@ -2,3 +2,4 @@ src/divisao
 src/crivo
 *.ppm
 .DS_Store
+src/segmentado

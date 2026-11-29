@@ -1,0 +1,67 @@
+// Crivo de Eratóstenes segmentado, só com ímpares, até 10^10.
+// Memória constante: um bloco de S bytes (cabe no cache L1) é reaproveitado
+// em cada trecho; cada primo-base lembra onde parou (nxt).
+// O índice i do bloco representa o ímpar  base + 2*i.
+
+N = 10000000000;
+R = 100000;                         // √N: primos-base bastam até aqui
+
+// 1) primos-base ímpares até R, com o crivo simples
+c = [false ; R + 1];
+p = 3;
+* p * p <= R {
+    c[p] == false {
+        m = p * p;
+        * m <= R { c[m] = true; m = m + 2 * p; }
+    }
+    p = p + 2;
+}
+np = 0;
+p = 3;
+* p <= R { c[p] == false { np = np + 1; } p = p + 2; }
+primos = [0 ; np];
+nxt = [0 ; np];                     // próximo múltiplo ímpar ainda não marcado
+j = 0;
+p = 3;
+* p <= R {
+    c[p] == false { primos[j] = p; nxt[j] = p * p; j = j + 1; }
+    p = p + 2;
+}
+
+// 2) varre [1, N] em trechos de 2*S números (S ímpares).
+// 2*S = 125000 divide toda potência de 10 a partir de 10^6,
+// então cada marco 10^k cai exatamente no fim de um trecho.
+S = 62500;
+bloco = [false ; S];
+esperado = [78498, 664579, 5761455, 50847534, 455052511];   // OEIS A006880
+k = 0;
+marco = 1000000;
+conta = 1;                          // o 2
+base = 1;
+* base <= N {
+    fim = base + 2 * S;             // o trecho cobre os ímpares em [base, fim)
+    j = 0;
+    * j < np && primos[j] * primos[j] < fim {
+        m = nxt[j];
+        passo = 2 * primos[j];
+        * m < fim { bloco[(m - base) >> 1] = true; m = m + passo; }
+        nxt[j] = m;
+        j = j + 1;
+    }
+    base == 1 { bloco[0] = true; }  // 1 não é primo
+
+    // conta e limpa numa passada só
+    i = 0;
+    * i < S {
+        bloco[i] { bloco[i] = false; } || { conta = conta + 1; }
+        i = i + 1;
+    }
+
+    fim - 1 == marco {
+        >> "pi(10^" + $(k + 6) + ") = " + $conta;
+        conta == esperado[k] { >> "  ok\n"; } || { >> "  ERRO\n"; }
+        k = k + 1;
+        marco = marco * 10;
+    }
+    base = fim;
+}

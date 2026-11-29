@@ -18,13 +18,14 @@ nihil run src/crivo.nihil
 |---|---|---|
 | `src/divisao.nihil` | Divisão por tentativa até √n — a própria definição de primo | π(10⁶) = 78.498 |
 | `src/crivo.nihil` | Crivo de Eratóstenes até 10⁸, conferido contra a OEIS A006880 | π(10⁸) = 5.761.455 em ~0,8 s (Apple M-series) |
+| `src/segmentado.nihil` | Crivo segmentado só com ímpares até 10¹⁰, bloco de 62,5 KB reaproveitado (cabe no L1) | π(10¹⁰) = 455.052.511 em ~9,4 s, ~38 MB de pico |
 
 ## Roteiro
 
 **Fase 1 — fundamentos**
 - [x] Divisão por tentativa
 - [x] Crivo de Eratóstenes até 10⁸
-- [ ] Crivo segmentado até 10¹⁰ (memória constante)
+- [x] Crivo segmentado até 10¹⁰ (memória constante)
 
 **Fase 2 — teste rápido**
 - [ ] `mulmod` sem inteiros de 128 bits (duplicação e Montgomery)
