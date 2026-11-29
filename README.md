@@ -141,7 +141,7 @@ Desenhando G(n) contra n até 10⁶ (múltiplos de 3 em âmbar):
   | 3, 5 e 7 | 3,199 | 16/5 |
 
 - A previsão completa de Hardy-Littlewood, C₂ · S(n) · ∫ dt/(ln t · ln(n − t)),
-  fica a ~1,4% do medido (razão 0,986 entre 10⁵ e 10⁶), uma diferença que
+  fica a ~1,5% do medido (razão 0,985 entre 10⁵ e 10⁶), uma diferença que
   encolhe devagar conforme n cresce.
 - G(10ᵏ) e os últimos pares com G = 1…5 conferidos contra Python.
 
