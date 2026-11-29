@@ -22,6 +22,34 @@ echo 1000000000 | nihil run src/segmentado.nihil   # N pela entrada padrão (pad
 | `src/segmentado.nihil` | Crivo segmentado só com ímpares até 10¹⁰, bloco de 62,5 KB reaproveitado (cabe no L1) | π(10¹⁰) = 455.052.511 em ~9,4 s, ~38 MB de pico |
 | `src/millerrabin.nihil` | Miller-Rabin determinístico para **todo** inteiro positivo de 64 bits; lê um número por linha | 126 mil casos conferidos contra Python e OpenSSL, inclusive pseudoprimos fortes como 3825123056546413051 |
 | `src/janela.nihil` | Conta primos numa janela [A, A+L) | 22.968 primos nos 10⁶ números abaixo de 2⁶³ em ~1,3 s |
+| `src/ulam.nihil` | Espiral de Ulam em imagem PPM (lado e escala pela entrada) | [`resultados/ulam.png`](resultados/ulam.png) |
+| `src/diagonais.nihil` | Conta primos nas diagonais da espiral e compara com o acaso | [`resultados/diagonais.txt`](resultados/diagonais.txt) |
+
+## Espiral de Ulam
+
+Escreva 1, 2, 3, … em espiral a partir do centro e pinte os primos: aparecem
+segmentos diagonais. Cada meia-diagonal é um polinômio quadrático, e alguns
+concentram muito mais primos que o acaso.
+
+<p align="center"><img src="resultados/ulam.png" width="600" alt="Espiral de Ulam, 301×301"></p>
+
+Primos entre os primeiros 10⁶ valores de cada polinômio
+(`echo 1000000 | nihil run src/diagonais.nihil`):
+
+| Polinômio | Primos | Esperado ao acaso | Razão | vs. ímpares |
+|---|---:|---:|---:|---:|
+| 4k² + 1 (diagonal NO) | 102.204 | 37.263 | 2,74 | **1,37** |
+| 4k² − 2k + 1 (diagonal NE) | 83.712 | 37.264 | 2,24 | 1,12 |
+| 4k² + 2k + 1 (diagonal SO) | 83.456 | 37.263 | 2,23 | 1,11 |
+| (2k + 1)² (diagonal SE) | 0 | 37.263 | 0 | 0 |
+| 4k² + 4k + 3 | 52.980 | 37.264 | 1,42 | 0,71 |
+| k² + k + 41 (Euler) | 261.081 | 39.312 | 6,64 | **3,32** |
+
+"Esperado" é a soma de 1/ln f(k) (teorema dos números primos). Como todos esses
+polinômios só dão ímpares — que têm o dobro da chance de ser primos —, a última
+coluna desconta esse fator e reproduz as constantes de Hardy-Littlewood conhecidas:
+1,3728… para (2k)² + 1 e 3,3197… para o polinômio de Euler. Contagens conferidas
+contra Python.
 
 ## Biblioteca
 
@@ -31,6 +59,12 @@ echo 1000000000 | nihil run src/segmentado.nihil   # N pela entrada padrão (pad
 - `mulhi` + `montmul`: multiplicação de Montgomery (R = 2⁶⁴), com o produto
   64×64→128 montado em metades de 32 bits e comparação sem sinal emulada;
 - `eh_primo`: Miller-Rabin com as 12 primeiras bases primas, exato até 3,3·10²⁴.
+
+`lib/real.nihil` — `ln(x)` por redução a [1, 2) e série de atanh (erro ≤ 1 ulp).
+
+> **Cuidado ao incluir:** no Nihil, locais nunca escondem globais. Se o programa
+> tem uma global `i` ou `k`, os métodos da biblioteca a alteram. Ponha o código
+> principal num método (veja `src/diagonais.nihil`).
 
 Na janela abaixo de 2⁶³, Montgomery leva 1,3 s contra 14,3 s da duplicação (~11×).
 
@@ -46,7 +80,7 @@ Na janela abaixo de 2⁶³, Montgomery leva 1,3 s contra 14,3 s da duplicação 
 - [x] Miller-Rabin determinístico para todo inteiro de 64 bits
 
 **Fase 3 — estudo**
-- [ ] Espiral de Ulam em imagem PPM
+- [x] Espiral de Ulam em imagem PPM, com a contagem de primos nas diagonais
 - [ ] Primos gêmeos e lacunas recordes
 - [ ] Viés de Chebyshev: a "corrida" entre primos ≡ 1 e ≡ 3 (mod 4)
 - [ ] Cometa de Goldbach: de quantas formas cada par é soma de dois primos

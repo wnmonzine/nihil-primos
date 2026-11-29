@@ -4,6 +4,10 @@
 // produto baixo são iguais com e sem sinal; só a comparação e o deslocamento
 // à direita precisam de cuidado para tratar um valor como sem sinal.
 // Válido para 1 < n < 2^63 (todo INT positivo).
+//
+// Atenção ao incluir: no Nihil, locais nunca escondem globais. Se o programa
+// tem uma global i, k, x... os métodos daqui a alteram. Ponha o código
+// principal num método, deixando como globais só constantes em MAIÚSCULAS.
 
 MIN64 = 0x8000000000000000;
 M32 = 0xFFFFFFFF;

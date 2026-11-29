@@ -1,0 +1,59 @@
+// Espiral de Ulam: escreve 1, 2, 3, ... em espiral a partir do centro e pinta
+// os primos. Aparecem diagonais: polinômios quadráticos como 4k² + bk + c
+// concentram muito mais primos que a média.
+// Escreve uma imagem PPM (P6) na saída padrão. Entrada: o lado W (ímpar) e
+// a escala E (pixels por número), um por linha.
+//
+//   printf '301\n3\n' | nihil run src/ulam.nihil > ulam.ppm
+
+w? = 0; e? = 0;
+<< w; << e;
+W = w || 1001;
+E = e || 1;
+W % 2 == 0 { W = W + 1; }
+N = W * W;
+
+// crivo até W²
+composto = [false ; N + 1];
+composto[0] = true; composto[1] = true;
+p = 2;
+* p * p <= N {
+    composto[p] == false {
+        m = p * p;
+        * m <= N { composto[m] = true; m = m + p; }
+    }
+    p = p + 1;
+}
+
+// percorre a espiral: passos 1, 1, 2, 2, 3, 3, ... girando à esquerda
+primo = [false ; N];                 // pixel (x, y) em y*W + x
+x = W / 2; y = W / 2;
+dx = [1, 0, -1, 0]; dy = [0, -1, 0, 1];   // direita, cima, esquerda, baixo
+dir = 0; passo = 1; n = 1;
+* n <= N {
+    2 {
+        passo { 
+            n <= N {
+                primo[y * W + x] = composto[n] == false;
+                x = x + dx[dir]; y = y + dy[dir];
+                n = n + 1;
+            }
+        }
+        dir = (dir + 1) % 4;
+    }
+    passo = passo + 1;
+}
+
+// PPM: primos em âmbar sobre fundo quase preto
+>> "P6\n" + $(W * E) + " " + $(W * E) + "\n255\n";
+y = 0;
+* y < W {
+    E {
+        x = 0;
+        * x < W {
+            E { primo[y * W + x] { >>> 255; >>> 176; >>> 0; } || { >>> 18; >>> 18; >>> 24; } }
+            x = x + 1;
+        }
+    }
+    y = y + 1;
+}

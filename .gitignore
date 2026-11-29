@@ -5,3 +5,6 @@ src/crivo
 src/segmentado
 src/millerrabin
 src/janela
+src/ulam
+*.ppm
+src/diagonais

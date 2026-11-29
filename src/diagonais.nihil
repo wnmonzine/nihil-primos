@@ -1,0 +1,51 @@
+// Quantos primos há nas diagonais da espiral de Ulam?
+// Cada meia-diagonal que sai do centro é um polinômio f(k) = a·k² + b·k + c.
+// Comparamos os primos de f(0..K-1) com o esperado para inteiros quaisquer
+// do mesmo tamanho: soma de 1/ln f(k) (teorema dos números primos).
+// Todos esses f só dão ímpares, e um ímpar tem o dobro da chance de ser primo;
+// a coluna "vs impares" desconta isso e é a constante de Hardy-Littlewood
+// de cada polinômio (k^2 + k + 41: 3,3197...; 4k^2 + 1 = (2k)^2 + 1: 1,3728...).
+// Entrada: K (padrão 10^6).
+//
+//   echo 1000000 | nihil run src/diagonais.nihil
+
+@ "../lib/aritmetica.nihil";
+@ "../lib/real.nihil";
+
+kk? = 0;
+<< kk;
+K = kk || 1000000;
+
+// alinhamento em bytes: só ASCII nos nomes
+nome = ["4k^2 + 1        (diagonal NO)", "4k^2 - 2k + 1   (diagonal NE)", "4k^2 + 2k + 1   (diagonal SO)",
+        "(2k + 1)^2      (diagonal SE)", "4k^2 + 4k + 3   (outra)", "k^2 + k + 41    (Euler)"];
+
+esq(s = "", w = 0) { #s >= w { : s; } : s + " ".repeat(w - #s); }
+dir(s = "", w = 0) { #s >= w { : s; } : " ".repeat(w - #s) + s; }
+A = [4, 4, 4, 4, 4, 1];
+B = [0, -2, 2, 4, 4, 1];
+C = [1, 1, 1, 1, 3, 41];
+
+// O laço fica num método: no Nihil, locais nunca escondem globais, e as
+// bibliotecas usam nomes como i e k em seus métodos.
+principal() {
+    >> "K = " + $K + "\n\n";
+    >> esq("polinomio", 32) + dir("primos", 9) + dir("esperado", 11) + dir("razao", 8) + dir("vs impares", 12) + "\n";
+    i = 0;
+    * i < #A {
+        primos = 0;
+        esperado = 0.0;
+        k = 0;
+        * k < K {
+            f = A[i] * k * k + B[i] * k + C[i];
+            eh_primo(f) { primos = primos + 1; }
+            f > 2 { esperado = esperado + 1.0 / ln(.f); }
+            k = k + 1;
+        }
+        razao = .primos / esperado;
+        >> esq(nome[i], 32) + dir($primos, 9) + dir($(#esperado), 11) + dir($(.(#(razao * 100.0)) / 100.0), 8) + dir($(.(#(razao * 50.0)) / 100.0), 12) + "\n";
+        i = i + 1;
+    }
+}
+
+principal();
