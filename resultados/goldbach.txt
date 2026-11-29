@@ -1,0 +1,28 @@
+Goldbach até 1000000: 0 pares sem decomposição
+G(10^k): G(1000) = 28  G(10000) = 127  G(100000) = 810  G(1000000) = 5402  
+último par com G(n) = k:  k=1: 12  k=2: 68  k=3: 128  k=4: 152  k=5: 188
+
+faixas do cometa (n > M/10): média de G(n)·ln²n/n, relativa à classe sem 3, 5 e 7
+                classe    medida  S previsto
+           sem 3, 5, 7       1.0         1.0
+                 só 3       2.0         2.0
+                 só 5     1.333       1.333
+                 só 7       1.2         1.2
+                 3 e 5     2.666       2.667
+                 3 e 7     2.399         2.4
+              3, 5 e 7     3.199         3.2
+
+G(n) / previsão de Hardy-Littlewood (amostra de 1 a cada 100 pares)
+              faixa de n  razao media
+          (1000, 100000]       0.9774
+        (100000, 200000]       0.9844
+        (200000, 300000]       0.9853
+        (300000, 400000]       0.9857
+        (400000, 500000]       0.9854
+        (500000, 600000]       0.9857
+        (600000, 700000]       0.9858
+        (700000, 800000]       0.9858
+        (800000, 900000]       0.9861
+       (900000, 1000000]       0.9858
+
+imagem: resultados/goldbach.png (1000x600, G máximo 15594)

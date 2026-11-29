@@ -1,0 +1,199 @@
+// Cometa de Goldbach: G(n) = de quantas formas o par n é p + q, com p <= q primos.
+// A conjectura de Goldbach (1742, em aberto) diz que G(n) >= 1 para todo par n >= 4.
+// Desenhado contra n, G forma um "cometa" com faixas: a constante de
+// Hardy-Littlewood prevê G(n) ≈ C2 · S(n) · ∫ dt / (ln t · ln(n − t)), com
+// S(n) = Π (p − 1)/(p − 2) sobre os primos ímpares p que dividem n. Cada faixa
+// do cometa é um valor de S: múltiplos de 3 ganham ×2, de 5 ×4/3, de 15 ×8/3...
+//
+// Entrada: M (padrão 10^6) e o caminho da imagem (padrão goldbach.ppm).
+//   printf '1000000\nresultados/goldbach.ppm\n' | nihil run src/goldbach.nihil
+
+@ "../lib/real.nihil";
+
+C2 = 0.6601618158468696;
+LARG = 1000;
+ALT = 600;
+
+dir(s = "", w = 0) { #s >= w { : s; } : " ".repeat(w - #s) + s; }
+casas(x = 0.0, k = 0) {
+    f = 1.0;
+    k { f = f * 10.0; }
+    : $(.(#(x * f + 0.5)) / f);
+}
+
+// ∫ de 2 a n−2 de dt / (ln t · ln(n − t)), por Simpson (é simétrica: 2× a metade)
+integral(n = 0) {
+    a = 2.0;
+    b = .n / 2.0;
+    passos = 400;
+    h = (b - a) / .passos;
+    soma = 0.0;
+    k = 0;
+    * k <= passos {
+        t = a + .k * h;
+        f = 1.0 / (ln(t) * ln(.n - t));
+        peso = 2.0;
+        k % 2 == 1 { peso = 4.0; }
+        k == 0 || k == passos { peso = 1.0; }
+        soma = soma + peso * f;
+        k = k + 1;
+    }
+    : 2.0 * soma * h / 3.0;
+}
+
+principal() {
+    mm? = 0; arq? = "";
+    << mm; << arq;
+    M = mm || 1000000;
+    M % 2 == 1 { M = M - 1; }
+    ARQ = arq || "goldbach.ppm";
+    ARQ == "" { ARQ = "goldbach.ppm"; }
+
+    // crivo com o menor fator primo (para S(n))
+    mf = [0 ; M + 1];
+    p = 2;
+    * p <= M {
+        mf[p] == 0 {
+            m = p;
+            * m <= M { mf[m] == 0 { mf[m] = p; } m = m + p; }
+        }
+        p = p + 1;
+    }
+    np = 0;
+    p = 2;
+    * p <= M { mf[p] == p { np = np + 1; } p = p + 1; }
+    pr = [0 ; np];
+    j = 0;
+    p = 2;
+    * p <= M { mf[p] == p { pr[j] = p; j = j + 1; } p = p + 1; }
+
+    // G(n) para todo n <= M: cada par p <= q com p + q <= M soma 1
+    G = [0 ; M + 1];
+    i = 0;
+    * i < np && 2 * pr[i] <= M {
+        p = pr[i];
+        j = i;
+        * j < np && p + pr[j] <= M { G[p + pr[j]] = G[p + pr[j]] + 1; j = j + 1; }
+        i = i + 1;
+    }
+
+    // Goldbach até M
+    falhas = 0;
+    n = 4;
+    * n <= M { G[n] == 0 { falhas = falhas + 1; } n = n + 2; }
+    >> "Goldbach até " + $M + ": " + $falhas + " pares sem decomposição\n";
+    >> "G(10^k): ";
+    pot = 1000;
+    * pot <= M { >> "G(" + $pot + ") = " + $G[pot] + "  "; pot = pot * 10; }
+    >> "\n";
+
+    // maior n com G(n) pequeno: os últimos pares com até 1, 2, ... formas
+    >> "último par com G(n) = k:";
+    k = 1;
+    * k <= 5 {
+        ultimo = 0;
+        n = 4;
+        * n <= M { G[n] == k { ultimo = n; } n = n + 2; }
+        >> "  k=" + $k + ": " + $ultimo;
+        k = k + 1;
+    }
+    >> "\n\n";
+
+    // faixas: média de G(n) · ln²n / n por classe de n, contra S(n) previsto
+    >> "faixas do cometa (n > M/10): média de G(n)·ln²n/n, relativa à classe sem 3, 5 e 7\n";
+    >> dir("classe", 22) + dir("medida", 10) + dir("S previsto", 12) + "\n";
+    nomes = ["sem 3, 5, 7", "só 3", "só 5", "só 7", "3 e 5", "3 e 7", "3, 5 e 7"];
+    prev = [1.0, 2.0, 4.0 / 3.0, 6.0 / 5.0, 8.0 / 3.0, 12.0 / 5.0, 16.0 / 5.0];
+    soma = [0.0 ; 7];
+    qtd = [0 ; 7];
+    n = M / 10 + (M / 10) % 2;
+    * n <= M {
+        // classe pela divisibilidade por 3, 5, 7, descontando os outros primos ímpares
+        c3 = n % 3 == 0; c5 = n % 5 == 0; c7 = n % 7 == 0;
+        cl = -1;
+        c3 == false && c5 == false && c7 == false { cl = 0; }
+        c3 && c5 == false && c7 == false { cl = 1; }
+        c3 == false && c5 && c7 == false { cl = 2; }
+        c3 == false && c5 == false && c7 { cl = 3; }
+        c3 && c5 && c7 == false { cl = 4; }
+        c3 && c5 == false && c7 { cl = 5; }
+        c3 && c5 && c7 { cl = 6; }
+        cl >= 0 {
+            // tira o efeito dos primos > 7 que dividem n
+            s = 1.0;
+            r = n;
+            * r > 1 {
+                q = mf[r];
+                q > 7 { s = s * .(q - 1) / .(q - 2); }
+                * r % q == 0 { r = r / q; }
+            }
+            l = ln(.n);
+            soma[cl] = soma[cl] + .G[n] * l * l / .n / s;
+            qtd[cl] = qtd[cl] + 1;
+        }
+        n = n + 2;
+    }
+    base = soma[0] / .qtd[0];
+    i = 0;
+    * i < 7 {
+        >> dir(nomes[i], 22) + dir(casas(soma[i] / .qtd[i] / base, 3), 10) + dir(casas(prev[i], 3), 12) + "\n";
+        i = i + 1;
+    }
+
+    // G medido contra a previsão completa de Hardy-Littlewood, por faixa de n
+    >> "\nG(n) / previsão de Hardy-Littlewood (amostra de 1 a cada 100 pares)\n";
+    >> dir("faixa de n", 24) + dir("razao media", 13) + "\n";
+    faixas = 10;
+    f = 0;
+    * f < faixas {
+        a = M / faixas * f;
+        b = M / faixas * (f + 1);
+        a < 1000 { a = 1000; }
+        sr = 0.0; cnt = 0;
+        n = a + a % 2;
+        * n <= b {
+            s = 1.0;
+            r = n;
+            * r > 1 {
+                q = mf[r];
+                q > 2 { s = s * .(q - 1) / .(q - 2); }
+                * r % q == 0 { r = r / q; }
+            }
+            sr = sr + .G[n] / (C2 * s * integral(n));
+            cnt = cnt + 1;
+            n = n + 200;
+        }
+        >> dir("(" + $a + ", " + $b + "]", 24) + dir(casas(sr / .cnt, 4), 13) + "\n";
+        f = f + 1;
+    }
+
+    // imagem: x = n, y = G(n); múltiplos de 3 em âmbar, demais em azul
+    gmax = 0;
+    n = 4;
+    * n <= M { G[n] > gmax { gmax = G[n]; } n = n + 2; }
+    h3 = [0 ; LARG * ALT];
+    hn = [0 ; LARG * ALT];
+    n = 4;
+    * n <= M {
+        x = (n * (LARG - 1)) / M;
+        y = ALT - 1 - (G[n] * (ALT - 1)) / gmax;
+        n % 3 == 0 { h3[y * LARG + x] = h3[y * LARG + x] + 1; } || { hn[y * LARG + x] = hn[y * LARG + x] + 1; }
+        n = n + 2;
+    }
+    cab = "P6\n" + $LARG + " " + $ALT + "\n255\n";
+    px = [0 ; LARG * ALT * 3];
+    i = 0;
+    * i < LARG * ALT {
+        a3 = h3[i] * 60; a3 > 255 { a3 = 255; }
+        an = hn[i] * 60; an > 255 { an = 255; }
+        fr = 18 + a3; fr > 255 { fr = 255; }
+        fg = 18 + (a3 * 176) / 255 + (an * 150) / 255; fg > 255 { fg = 255; }
+        fb = 24 + an; fb > 255 { fb = 255; }
+        px[3 * i] = fr; px[3 * i + 1] = fg; px[3 * i + 2] = fb;
+        i = i + 1;
+    }
+    @>> ARQ, cab + $px;
+    >> "\nimagem: " + ARQ + " (" + $LARG + "x" + $ALT + ", G máximo " + $gmax + ")\n";
+}
+
+principal();

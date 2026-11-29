@@ -26,6 +26,7 @@ echo 1000000000 | nihil run src/segmentado.nihil   # N pela entrada padrão (pad
 | `src/diagonais.nihil` | Conta primos nas diagonais da espiral e compara com o acaso | [`resultados/diagonais.txt`](resultados/diagonais.txt) |
 | `src/gemeos.nihil` | Primos gêmeos e lacunas recordes até N, no crivo segmentado | [`resultados/gemeos.txt`](resultados/gemeos.txt) — até 10¹⁰ em ~10 s |
 | `src/chebyshev.nihil` | Corrida 4k+3 × 4k+1 (e 3k+2 × 3k+1) até N | [`resultados/chebyshev.txt`](resultados/chebyshev.txt) — até 10¹⁰ em ~12 s |
+| `src/goldbach.nihil` | Cometa de Goldbach: G(n) para todo par até M, imagem e faixas | [`resultados/goldbach.png`](resultados/goldbach.png), [`resultados/goldbach.txt`](resultados/goldbach.txt) — M = 10⁶ em ~3,5 s |
 
 ## Espiral de Ulam
 
@@ -96,6 +97,36 @@ Até 10¹⁰ os 4k+1 só lideram em 5 ondas (`nihil run src/chebyshev.nihil < /d
   passam à frente; a primeira vez é em 608.981.813.029 (Bays e Hudson, 1978).
 - Trechos e totais conferidos contra Python até 10⁸.
 
+## Cometa de Goldbach
+
+G(n) é de quantas formas o par n se escreve como p + q, com p ≤ q primos. A
+conjectura de Goldbach (1742, em aberto) diz que G(n) ≥ 1 para todo par n ≥ 4.
+Desenhando G(n) contra n até 10⁶ (múltiplos de 3 em âmbar):
+
+<p align="center"><img src="resultados/goldbach.png" width="700" alt="Cometa de Goldbach até 10⁶"></p>
+
+(`printf '1000000\nresultados/goldbach.ppm\n' | nihil run src/goldbach.nihil`, ~3,5 s)
+
+- Nenhum par até 10⁶ fica sem decomposição; G(10⁶) = 5.402. Os últimos pares
+  com exatamente 1, 2, 3, 4 e 5 formas são 12, 68, 128, 152 e 188 (OEIS A000954).
+- **As faixas do cometa** vêm do fator S(n) = Π (p − 1)/(p − 2) sobre os primos
+  ímpares que dividem n. Medido entre 10⁵ e 10⁶:
+
+  | n divisível por | Medido | S previsto |
+  |---|---:|---:|
+  | nenhum de 3, 5, 7 | 1,000 | 1 |
+  | só 3 | 2,000 | 2 |
+  | só 5 | 1,333 | 4/3 |
+  | só 7 | 1,200 | 6/5 |
+  | 3 e 5 | 2,666 | 8/3 |
+  | 3 e 7 | 2,399 | 12/5 |
+  | 3, 5 e 7 | 3,199 | 16/5 |
+
+- A previsão completa de Hardy-Littlewood, C₂ · S(n) · ∫ dt/(ln t · ln(n − t)),
+  fica a ~1,4% do medido (razão 0,986 entre 10⁵ e 10⁶), uma diferença que
+  encolhe devagar conforme n cresce.
+- G(10ᵏ) e os últimos pares com G = 1…5 conferidos contra Python.
+
 ## Biblioteca
 
 `lib/aritmetica.nihil` — aritmética modular em 64 bits sem inteiros de 128 bits:
@@ -128,7 +159,7 @@ Na janela abaixo de 2⁶³, Montgomery leva 1,3 s contra 14,3 s da duplicação 
 - [x] Espiral de Ulam em imagem PPM, com a contagem de primos nas diagonais
 - [x] Primos gêmeos e lacunas recordes
 - [x] Viés de Chebyshev: a "corrida" entre primos ≡ 1 e ≡ 3 (mod 4)
-- [ ] Cometa de Goldbach: de quantas formas cada par é soma de dois primos
+- [x] Cometa de Goldbach: de quantas formas cada par é soma de dois primos
 
 ## Licença
 
