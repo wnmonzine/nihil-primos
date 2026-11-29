@@ -1,0 +1,13 @@
+ondas em que os primos 4k+1 lideram (x em [inicio, fim)), até 10000000000
+   #        inicio           fim  trechos  x na frente  maior vantagem
+   1         26861         26863        1            2               1
+   2        616841        633799       52         3404               8
+   3      12306137      12382327       75        27218              24
+   4     951784481     952223491      182       120308              48
+   5    6309280709    6403150199     3117     72069430            1374
+
+D(N) = π(N;4,3) − π(N;4,1) = 5960
+trechos com os 4k+1 na frente: 3427, em 5 ondas
+fração de [1, N] com os 4k+1 na frente: 0.7222% (natural), 0.0833% (logarítmica)
+Rubinstein-Sarnak (1994), no limite: 0,41% (logarítmica)
+corrida mod 3: primos com os 3k+1 na frente até N = 0; E(N) = π(N;3,2) − π(N;3,1) = 6263

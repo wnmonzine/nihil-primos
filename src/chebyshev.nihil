@@ -1,0 +1,135 @@
+// Viés de Chebyshev: a "corrida" entre primos 4k+3 e 4k+1.
+// D(x) = π(x; 4, 3) − π(x; 4, 1) é positivo quase sempre: os 4k+3 lideram.
+// Mostra as "ondas" em que os 4k+1 passam à frente (D < 0) — trechos vizinhos,
+// a menos de 1% de distância, contam como a mesma onda —, a fração de [1, N]
+// em que isso acontece (natural e logarítmica) e, de bônus, a corrida mod 3
+// (3k+2 contra 3k+1), cuja primeira inversão só vem em 608.981.813.029.
+// Entrada: N (padrão 10^10).
+//
+//   echo 1000000000 | nihil run src/chebyshev.nihil
+
+@ "../lib/real.nihil";
+
+S = 62500;
+
+dir(s = "", w = 0) { #s >= w { : s; } : " ".repeat(w - #s) + s; }
+casas(x = 0.0, k = 0) {
+    f = 1.0;
+    k { f = f * 10.0; }
+    : $(.(#(x * f + 0.5)) / f);
+}
+
+linha(n = 0, ini = 0, fim = "", tr = 0, tam = 0, pico = 0) {
+    : dir($n, 4) + dir($ini, 14) + dir(fim, 14) + dir($tr, 9) + dir($tam, 13) + dir($pico, 16) + "\n";
+}
+
+principal() {
+    nn? = 0;
+    << nn;
+    N = nn || 10000000000;
+    R = 1;
+    * (R + 1) * (R + 1) <= N { R = R + 1; }
+
+    c = [false ; R + 1];
+    p = 3;
+    * p * p <= R {
+        c[p] == false { m = p * p; * m <= R { c[m] = true; m = m + 2 * p; } }
+        p = p + 2;
+    }
+    np = 0;
+    p = 3;
+    * p <= R { c[p] == false { np = np + 1; } p = p + 2; }
+    primos = [0 ; np];
+    nxt = [0 ; np];
+    j = 0;
+    p = 3;
+    * p <= R { c[p] == false { primos[j] = p; nxt[j] = p * p; j = j + 1; } p = p + 2; }
+
+    >> "ondas em que os primos 4k+1 lideram (x em [inicio, fim)), até " + $N + "\n";
+    >> dir("#", 4) + dir("inicio", 14) + dir("fim", 14) + dir("trechos", 9) + dir("x na frente", 13) + dir("maior vantagem", 16) + "\n";
+
+    bloco = [false ; S];
+    d = 0;                           // π(x;4,3) − π(x;4,1)
+    e = 0;                           // π(x;3,2) − π(x;3,1)
+    ult = 3;                         // D só muda nos primos ímpares; 3 entra abaixo
+    trechos = 0;
+    ondas = 0;
+    o_ini = 0; o_fim = 0; o_tr = 0; o_tam = 0; o_pico = 0;
+    dentro = false;
+    inicio = 0;
+    pico = 0;
+    nat = 0;                         // quantos x em [1, N] têm D(x) < 0
+    lg = 0.0;                        // o mesmo com peso 1/x: ∫ dx/x
+    inv3 = 0;                        // quantos primos deixam a corrida mod 3 invertida
+    base = 1;
+    * base <= N {
+        fim = base + 2 * S;
+        j = 0;
+        * j < np && primos[j] * primos[j] < fim {
+            m = nxt[j];
+            passo = 2 * primos[j];
+            * m < fim { bloco[(m - base) >> 1] = true; m = m + passo; }
+            nxt[j] = m;
+            j = j + 1;
+        }
+        base == 1 { bloco[0] = true; }
+
+        lim = S;
+        fim > N + 1 { lim = (N - base) / 2 + 1; }
+        i = 0;
+        * i < S {
+            bloco[i] { bloco[i] = false; } || {
+                i < lim {
+                    q = base + 2 * i;
+                    d < 0 { nat = nat + (q - ult); lg = lg + ln(.q) - ln(.ult); }
+                    q & 3 == 1 { d = d - 1; } || { d = d + 1; }
+                    r = q % 3;
+                    r == 1 { e = e - 1; } || { r == 2 { e = e + 1; } }
+                    e < 0 { inv3 = inv3 + 1; }
+                    d < 0 {
+                        dentro == false { dentro = true; inicio = q; pico = 0; trechos = trechos + 1; }
+                        -d > pico { pico = -d; }
+                    } || {
+                        dentro {
+                            dentro = false;
+                            ondas > 0 && inicio - o_fim <= o_fim / 100 {
+                                o_fim = q; o_tr = o_tr + 1; o_tam = o_tam + (q - inicio);
+                                pico > o_pico { o_pico = pico; }
+                            } || {
+                                ondas > 0 { >> linha(ondas, o_ini, $o_fim, o_tr, o_tam, o_pico); }
+                                ondas = ondas + 1;
+                                o_ini = inicio; o_fim = q; o_tr = 1; o_tam = q - inicio; o_pico = pico;
+                            }
+                        }
+                    }
+                    ult = q;
+                }
+            }
+            i = i + 1;
+        }
+        base = fim;
+    }
+    d < 0 {
+        nat = nat + (N + 1 - ult); lg = lg + ln(.(N + 1)) - ln(.ult);
+        ondas > 0 && inicio - o_fim <= o_fim / 100 {
+            o_tr = o_tr + 1; o_tam = o_tam + (N + 1 - inicio);
+            pico > o_pico { o_pico = pico; }
+        } || {
+            ondas > 0 { >> linha(ondas, o_ini, $o_fim, o_tr, o_tam, o_pico); }
+            ondas = ondas + 1;
+            o_ini = inicio; o_tr = 1; o_tam = N + 1 - inicio; o_pico = pico;
+        }
+        >> linha(ondas, o_ini, "(aberta)", o_tr, o_tam, o_pico);
+    } || {
+        ondas > 0 { >> linha(ondas, o_ini, $o_fim, o_tr, o_tam, o_pico); }
+    }
+
+    >> "\nD(N) = π(N;4,3) − π(N;4,1) = " + $d + "\n";
+    >> "trechos com os 4k+1 na frente: " + $trechos + ", em " + $ondas + " ondas\n";
+    >> "fração de [1, N] com os 4k+1 na frente: " + casas(.nat / .N * 100.0, 4) + "% (natural), "
+       + casas(lg / ln(.N) * 100.0, 4) + "% (logarítmica)\n";
+    >> "Rubinstein-Sarnak (1994), no limite: 0,41% (logarítmica)\n";
+    >> "corrida mod 3: primos com os 3k+1 na frente até N = " + $inv3 + "; E(N) = π(N;3,2) − π(N;3,1) = " + $e + "\n";
+}
+
+principal();

@@ -9,3 +9,4 @@ src/ulam
 *.ppm
 src/diagonais
 src/gemeos
+src/chebyshev

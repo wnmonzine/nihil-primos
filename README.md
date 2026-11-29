@@ -25,6 +25,7 @@ echo 1000000000 | nihil run src/segmentado.nihil   # N pela entrada padrão (pad
 | `src/ulam.nihil` | Espiral de Ulam em imagem PPM (lado e escala pela entrada) | [`resultados/ulam.png`](resultados/ulam.png) |
 | `src/diagonais.nihil` | Conta primos nas diagonais da espiral e compara com o acaso | [`resultados/diagonais.txt`](resultados/diagonais.txt) |
 | `src/gemeos.nihil` | Primos gêmeos e lacunas recordes até N, no crivo segmentado | [`resultados/gemeos.txt`](resultados/gemeos.txt) — até 10¹⁰ em ~10 s |
+| `src/chebyshev.nihil` | Corrida 4k+3 × 4k+1 (e 3k+2 × 3k+1) até N | [`resultados/chebyshev.txt`](resultados/chebyshev.txt) — até 10¹⁰ em ~12 s |
 
 ## Espiral de Ulam
 
@@ -73,6 +74,28 @@ recorde a partir de p = 23 (o máximo é a lacuna de 210 depois de 20.831.323) �
 a conjectura de Cramér diz que ela fica abaixo de ~1. Contagens e recordes conferem com a OEIS (A007508, A002386) e,
 até 10⁸, com um crivo em Python.
 
+## Viés de Chebyshev
+
+Conte os primos 4k+3 e os 4k+1 até x: os 4k+3 estão na frente quase sempre.
+Até 10¹⁰ os 4k+1 só lideram em 5 ondas (`nihil run src/chebyshev.nihil < /dev/null`, ~12 s):
+
+| Onda | De | Até | Trechos | x com 4k+1 na frente | Maior vantagem |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 26.861 | 26.863 | 1 | 2 | 1 |
+| 2 | 616.841 | 633.799 | 52 | 3.404 | 8 |
+| 3 | 12.306.137 | 12.382.327 | 75 | 27.218 | 24 |
+| 4 | 951.784.481 | 952.223.491 | 182 | 120.308 | 48 |
+| 5 | 6.309.280.709 | 6.403.150.199 | 3.117 | 72.069.430 | 1.374 |
+
+- Em 10¹⁰ os 4k+3 estão 5.960 primos à frente. Os 4k+1 lideram em 0,72% de
+  [1, 10¹⁰] — quase tudo na quinta onda — e em 0,083% com peso logarítmico.
+  Rubinstein e Sarnak (1994) mostraram que, no limite, essa fração logarítmica é
+  0,41%: as ondas ficam raras, mas não acabam (Littlewood, 1914, provou que a
+  liderança troca de mãos infinitas vezes).
+- A corrida mod 3 é ainda mais desequilibrada: até 10¹⁰ os 3k+1 **nunca**
+  passam à frente; a primeira vez é em 608.981.813.029 (Bays e Hudson, 1978).
+- Trechos e totais conferidos contra Python até 10⁸.
+
 ## Biblioteca
 
 `lib/aritmetica.nihil` — aritmética modular em 64 bits sem inteiros de 128 bits:
@@ -104,7 +127,7 @@ Na janela abaixo de 2⁶³, Montgomery leva 1,3 s contra 14,3 s da duplicação 
 **Fase 3 — estudo**
 - [x] Espiral de Ulam em imagem PPM, com a contagem de primos nas diagonais
 - [x] Primos gêmeos e lacunas recordes
-- [ ] Viés de Chebyshev: a "corrida" entre primos ≡ 1 e ≡ 3 (mod 4)
+- [x] Viés de Chebyshev: a "corrida" entre primos ≡ 1 e ≡ 3 (mod 4)
 - [ ] Cometa de Goldbach: de quantas formas cada par é soma de dois primos
 
 ## Licença
