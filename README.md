@@ -10,6 +10,7 @@ Requer Nihil **4.18.1** ou mais novo (`nihil version`).
 ```sh
 curl -fsSL https://nihil-lang.dev/install.sh | sh
 nihil run src/crivo.nihil
+echo 1000000000 | nihil run src/segmentado.nihil   # N pela entrada padrão (padrão: 10^10)
 ```
 
 ## Programas

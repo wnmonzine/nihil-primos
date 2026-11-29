@@ -2,9 +2,14 @@
 // Memória constante: um bloco de S bytes (cabe no cache L1) é reaproveitado
 // em cada trecho; cada primo-base lembra onde parou (nxt).
 // O índice i do bloco representa o ímpar  base + 2*i.
+//
+// Uso:  echo 1000000000 | nihil run segmentado.nihil   (sem entrada: N = 10^10)
 
-N = 10000000000;
-R = 100000;                         // √N: primos-base bastam até aqui
+entrada? = 0;
+<< entrada;
+N = entrada || 10000000000;
+R = 1;
+* (R + 1) * (R + 1) <= N { R = R + 1; }   // ⌊√N⌋: primos-base bastam até aqui
 
 // 1) primos-base ímpares até R, com o crivo simples
 c = [false ; R + 1];
@@ -36,7 +41,8 @@ bloco = [false ; S];
 esperado = [78498, 664579, 5761455, 50847534, 455052511];   // OEIS A006880
 k = 0;
 marco = 1000000;
-conta = 1;                          // o 2
+conta = 0;
+N >= 2 { conta = 1; }               // o 2
 base = 1;
 * base <= N {
     fim = base + 2 * S;             // o trecho cobre os ímpares em [base, fim)
@@ -50,18 +56,23 @@ base = 1;
     }
     base == 1 { bloco[0] = true; }  // 1 não é primo
 
-    // conta e limpa numa passada só
+    // conta (só até N) e limpa numa passada só
+    lim = S;
+    fim > N + 1 { lim = (N - base) / 2 + 1; }
     i = 0;
     * i < S {
-        bloco[i] { bloco[i] = false; } || { conta = conta + 1; }
+        bloco[i] { bloco[i] = false; } || { i < lim { conta = conta + 1; } }
         i = i + 1;
     }
 
     fim - 1 == marco {
         >> "pi(10^" + $(k + 6) + ") = " + $conta;
-        conta == esperado[k] { >> "  ok\n"; } || { >> "  ERRO\n"; }
+        k < #esperado {
+            conta == esperado[k] { >> "  ok\n"; } || { >> "  ERRO\n"; }
+        } || { >> "\n"; }
         k = k + 1;
         marco = marco * 10;
     }
     base = fim;
 }
+>> "pi(" + $N + ") = " + $conta + "\n";
