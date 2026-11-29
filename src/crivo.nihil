@@ -1,0 +1,33 @@
+// Crivo de Eratóstenes: marca os múltiplos de cada primo; o que sobra é primo.
+// Um BOOL ocupa 1 byte no array, então N = 10^8 usa ~100 MB.
+
+N = 100000000;
+composto = [false ; N + 1];
+p = 2;
+* p * p <= N {
+    composto[p] == false {
+        m = p * p;
+        * m <= N {
+            composto[m] = true;
+            m = m + p;
+        }
+    }
+    p = p + 1;
+}
+
+// π(10^k) conferido contra os valores conhecidos (OEIS A006880)
+esperado = [4, 25, 168, 1229, 9592, 78498, 664579, 5761455];
+conta = 0;
+k = 0;
+marco = 10;
+n = 2;
+* n <= N {
+    composto[n] == false { conta = conta + 1; }
+    n == marco {
+        >> "pi(10^" + $(k + 1) + ") = " + $conta;
+        conta == esperado[k] { >> "  ok\n"; } || { >> "  ERRO\n"; }
+        k = k + 1;
+        marco = marco * 10;
+    }
+    n = n + 1;
+}

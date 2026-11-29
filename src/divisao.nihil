@@ -1,0 +1,29 @@
+// Divisão por tentativa: a própria definição de primo.
+// n > 1 é primo se nenhum d em [2, √n] divide n.
+
+eh_primo(n = 0) {
+    n < 2 { : false; }
+    n < 4 { : true; }
+    n % 2 == 0 { : false; }
+    d = 3;
+    * d * d <= n {
+        n % d == 0 { : false; }
+        d = d + 2;
+    }
+    : true;
+}
+
+// π(N): quantos primos há até N, contando um a um
+LIMITE = 1000000;
+conta = 0;
+n = 2;
+* n <= LIMITE {
+    eh_primo(n) { conta = conta + 1; }
+    n = n + 1;
+}
+>> "pi(" + $LIMITE + ") = " + $conta + "\n";   // esperado: 78498
+
+// alguns casos conhecidos
+>> "2147483647 (Mersenne M31) primo? " + $eh_primo(2147483647) + "\n";
+>> "1000000007 primo? " + $eh_primo(1000000007) + "\n";
+>> "1000000011 primo? " + $eh_primo(1000000011) + "\n";

@@ -1,0 +1,39 @@
+# nihil-primos
+
+Estudo de números primos escrito em [Nihil](https://nihil-lang.dev), uma linguagem
+sem palavras-chave que compila direto para código de máquina nativo.
+
+## Como rodar
+
+```sh
+curl -fsSL https://nihil-lang.dev/install.sh | sh
+nihil run src/crivo.nihil
+```
+
+## Programas
+
+| Arquivo | O que faz | Resultado |
+|---|---|---|
+| `src/divisao.nihil` | Divisão por tentativa até √n — a própria definição de primo | π(10⁶) = 78.498 |
+| `src/crivo.nihil` | Crivo de Eratóstenes até 10⁸, conferido contra a OEIS A006880 | π(10⁸) = 5.761.455 em ~1 s (Apple M-series) |
+
+## Roteiro
+
+**Fase 1 — fundamentos**
+- [x] Divisão por tentativa
+- [x] Crivo de Eratóstenes até 10⁸
+- [ ] Crivo segmentado até 10¹⁰ (memória constante)
+
+**Fase 2 — teste rápido**
+- [ ] `mulmod` sem inteiros de 128 bits (duplicação e Montgomery)
+- [ ] Miller-Rabin determinístico para todo inteiro de 64 bits
+
+**Fase 3 — estudo**
+- [ ] Espiral de Ulam em imagem PPM
+- [ ] Primos gêmeos e lacunas recordes
+- [ ] Viés de Chebyshev: a "corrida" entre primos ≡ 1 e ≡ 3 (mod 4)
+- [ ] Cometa de Goldbach: de quantas formas cada par é soma de dois primos
+
+## Licença
+
+MIT
