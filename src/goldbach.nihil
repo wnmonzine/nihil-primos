@@ -148,9 +148,9 @@ principal() {
     * f < faixas {
         a = M / faixas * f;
         b = M / faixas * (f + 1);
-        a < 1000 { a = 1000; }
+        a < 1000 { a = 1000; }                               // abaixo de 1000 a assintótica não vale
         sr = 0.0; cnt = 0;
-        n = a + a % 2;
+        n = a + 2 - a % 2;                                   // primeiro par em (a, b]
         * n <= b {
             s = 1.0;
             r = n;
@@ -163,7 +163,7 @@ principal() {
             cnt = cnt + 1;
             n = n + 200;
         }
-        >> dir("(" + $a + ", " + $b + "]", 24) + dir(casas(sr / .cnt, 4), 13) + "\n";
+        cnt > 0 { >> dir("(" + $a + ", " + $b + "]", 24) + dir(casas(sr / .cnt, 4), 13) + "\n"; }
         f = f + 1;
     }
 
