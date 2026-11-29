@@ -5,6 +5,8 @@ sem palavras-chave que compila direto para código de máquina nativo.
 
 ## Como rodar
 
+Requer Nihil **4.18.1** ou mais novo (`nihil version`).
+
 ```sh
 curl -fsSL https://nihil-lang.dev/install.sh | sh
 nihil run src/crivo.nihil
@@ -15,7 +17,7 @@ nihil run src/crivo.nihil
 | Arquivo | O que faz | Resultado |
 |---|---|---|
 | `src/divisao.nihil` | Divisão por tentativa até √n — a própria definição de primo | π(10⁶) = 78.498 |
-| `src/crivo.nihil` | Crivo de Eratóstenes até 10⁸, conferido contra a OEIS A006880 | π(10⁸) = 5.761.455 em ~1 s (Apple M-series) |
+| `src/crivo.nihil` | Crivo de Eratóstenes até 10⁸, conferido contra a OEIS A006880 | π(10⁸) = 5.761.455 em ~0,8 s (Apple M-series) |
 
 ## Roteiro
 
