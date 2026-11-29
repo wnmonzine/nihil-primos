@@ -1,0 +1,111 @@
+// Primos gêmeos (p, p + 2) e lacunas recordes entre primos consecutivos, até N.
+// Usa o mesmo crivo segmentado de src/segmentado.nihil.
+// Entrada: N (padrão 10^10).
+//
+//   echo 1000000000 | nihil run src/gemeos.nihil
+//
+// Saída:
+// - cada lacuna recorde (maior que todas as anteriores), com a razão de Cramér
+//   lacuna / ln²(p), que a conjectura de Cramér diz ficar abaixo de ~1;
+// - em cada 10^k, os pares de gêmeos contra a estimativa de Hardy-Littlewood
+//   2·C2·∫ dt / ln² t, com C2 = 0,6601618... (constante dos primos gêmeos).
+
+@ "../lib/real.nihil";
+
+C2 = 0.6601618158468696;
+S = 62500;                           // ímpares por trecho; 2*S divide 10^k para k >= 6
+
+dir(s = "", w = 0) { #s >= w { : s; } : " ".repeat(w - #s) + s; }
+duas(x = 0.0) { : $(.(#(x * 100.0 + 0.5)) / 100.0); }
+quatro(x = 0.0) { : $(.(#(x * 10000.0 + 0.5)) / 10000.0); }
+
+principal() {
+    nn? = 0;
+    << nn;
+    N = nn || 10000000000;
+    R = 1;
+    * (R + 1) * (R + 1) <= N { R = R + 1; }
+
+    // primos-base ímpares até √N
+    c = [false ; R + 1];
+    p = 3;
+    * p * p <= R {
+        c[p] == false { m = p * p; * m <= R { c[m] = true; m = m + 2 * p; } }
+        p = p + 2;
+    }
+    np = 0;
+    p = 3;
+    * p <= R { c[p] == false { np = np + 1; } p = p + 2; }
+    primos = [0 ; np];
+    nxt = [0 ; np];
+    j = 0;
+    p = 3;
+    * p <= R { c[p] == false { primos[j] = p; nxt[j] = p * p; j = j + 1; } p = p + 2; }
+
+    >> "lacunas recordes até " + $N + "\n";
+    >> dir("lacuna", 7) + dir("depois de", 14) + dir("cramer", 8) + "\n";
+
+    bloco = [false ; S];
+    gemeos = 0;
+    ult = 2;                         // último primo visto
+    recorde = 0;
+    hl = 0.0;                        // integral de Hardy-Littlewood acumulada
+    marco = 1000000;
+    expo = 6;
+    linhas = "";
+    base = 1;
+    * base <= N {
+        fim = base + 2 * S;
+        j = 0;
+        * j < np && primos[j] * primos[j] < fim {
+            m = nxt[j];
+            passo = 2 * primos[j];
+            * m < fim { bloco[(m - base) >> 1] = true; m = m + passo; }
+            nxt[j] = m;
+            j = j + 1;
+        }
+        base == 1 { bloco[0] = true; }
+
+        lim = S;
+        fim > N + 1 { lim = (N - base) / 2 + 1; }
+        i = 0;
+        * i < S {
+            bloco[i] { bloco[i] = false; } || {
+                i < lim {
+                    q = base + 2 * i;
+                    g = q - ult;
+                    g == 2 { gemeos = gemeos + 1; }
+                    g > recorde {
+                        recorde = g;
+                        l = ln(.ult);
+                        >> dir($g, 7) + dir($ult, 14) + dir(duas(.g / (l * l)), 8) + "\n";
+                    }
+                    ult = q;
+                }
+            }
+            i = i + 1;
+        }
+
+        // ∫ dt/ln²t no trecho, pelo ponto médio (de 3 em diante)
+        a = base;
+        a < 3 { a = 3; }
+        b = fim;
+        b > N + 1 { b = N + 1; }
+        b > a { meio = ln(.(a + b) / 2.0); hl = hl + .(b - a) / (meio * meio); }
+
+        fim - 1 == marco {
+            est = 2.0 * C2 * hl;
+            linhas = linhas + dir("10^" + $expo, 6) + dir($gemeos, 13) + dir($(#(est + 0.5)), 13) + dir(quatro(.gemeos / est), 9) + "\n";
+            marco = marco * 10;
+            expo = expo + 1;
+        }
+        base = fim;
+    }
+
+    >> "\npares de primos gêmeos (p, p+2) com p <= N\n";
+    >> dir("N", 6) + dir("pares", 13) + dir("estimativa", 13) + dir("razao", 9) + "\n";
+    >> linhas;
+    >> dir($N, 6) + dir($gemeos, 13) + "\n";
+}
+
+principal();

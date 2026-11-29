@@ -24,6 +24,7 @@ echo 1000000000 | nihil run src/segmentado.nihil   # N pela entrada padrão (pad
 | `src/janela.nihil` | Conta primos numa janela [A, A+L) | 22.968 primos nos 10⁶ números abaixo de 2⁶³ em ~1,3 s |
 | `src/ulam.nihil` | Espiral de Ulam em imagem PPM (lado e escala pela entrada) | [`resultados/ulam.png`](resultados/ulam.png) |
 | `src/diagonais.nihil` | Conta primos nas diagonais da espiral e compara com o acaso | [`resultados/diagonais.txt`](resultados/diagonais.txt) |
+| `src/gemeos.nihil` | Primos gêmeos e lacunas recordes até N, no crivo segmentado | [`resultados/gemeos.txt`](resultados/gemeos.txt) — até 10¹⁰ em ~10 s |
 
 ## Espiral de Ulam
 
@@ -50,6 +51,27 @@ polinômios só dão ímpares — que têm o dobro da chance de ser primos —, 
 coluna desconta esse fator e reproduz as constantes de Hardy-Littlewood conhecidas:
 1,3728… para (2k)² + 1 e 3,3197… para o polinômio de Euler. Contagens conferidas
 contra Python.
+
+## Primos gêmeos e lacunas recordes
+
+Até 10¹⁰ (`nihil run src/gemeos.nihil < /dev/null`, ~10 s):
+
+| N | Pares (p, p+2) | Hardy-Littlewood 2·C₂·∫dt/ln²t | Razão |
+|---|---:|---:|---:|
+| 10⁶ | 8.169 | 8.101 | 1,0084 |
+| 10⁷ | 58.980 | 58.606 | 1,0064 |
+| 10⁸ | 440.312 | 440.220 | 1,0002 |
+| 10⁹ | 3.424.506 | 3.425.161 | 0,9998 |
+| 10¹⁰ | 27.412.679 | 27.411.269 | 1,0001 |
+
+A conjectura dos primos gêmeos (há infinitos pares) continua em aberto, mas a
+estimativa de Hardy-Littlewood acerta a contagem na quarta casa decimal.
+
+Lacunas recordes: 35 até 10¹⁰, de 1 (depois de 2) a **354** (depois de
+4.302.407.359). A razão de Cramér lacuna / ln²(p) não passa de 0,74 em nenhum
+recorde a partir de p = 23 (o máximo é a lacuna de 210 depois de 20.831.323) —
+a conjectura de Cramér diz que ela fica abaixo de ~1. Contagens e recordes conferem com a OEIS (A007508, A002386) e,
+até 10⁸, com um crivo em Python.
 
 ## Biblioteca
 
@@ -81,7 +103,7 @@ Na janela abaixo de 2⁶³, Montgomery leva 1,3 s contra 14,3 s da duplicação 
 
 **Fase 3 — estudo**
 - [x] Espiral de Ulam em imagem PPM, com a contagem de primos nas diagonais
-- [ ] Primos gêmeos e lacunas recordes
+- [x] Primos gêmeos e lacunas recordes
 - [ ] Viés de Chebyshev: a "corrida" entre primos ≡ 1 e ≡ 3 (mod 4)
 - [ ] Cometa de Goldbach: de quantas formas cada par é soma de dois primos
 
