@@ -3,13 +3,13 @@
 //
 //   echo 9223372036854775783 | nihil run src/millerrabin.nihil
 
-@ "../lib/aritmetica.nihil";
+@ "std:math.nihil";
 
 n? = 0;
 << n;
 * n != _ {
     v = n || 0;
     >> $v;
-    eh_primo(v) { >> " primo\n"; } || { >> " composto\n"; }
+    is_prime(v) { >> " primo\n"; } || { >> " composto\n"; }
     << n;
 }

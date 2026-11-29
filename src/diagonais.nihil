@@ -9,8 +9,7 @@
 //
 //   echo 1000000 | nihil run src/diagonais.nihil
 
-@ "../lib/aritmetica.nihil";
-@ "../lib/real.nihil";
+@ "std:math.nihil";
 
 kk? = 0;
 << kk;
@@ -38,7 +37,7 @@ principal() {
         k = 0;
         * k < K {
             f = A[i] * k * k + B[i] * k + C[i];
-            eh_primo(f) { primos = primos + 1; }
+            is_prime(f) { primos = primos + 1; }
             f > 2 { esperado = esperado + 1.0 / ln(.f); }
             k = k + 1;
         }

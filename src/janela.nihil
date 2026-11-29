@@ -3,7 +3,7 @@
 //
 //   printf '1000000000000000000\n1000000\n' | nihil run src/janela.nihil
 
-@ "../lib/aritmetica.nihil";
+@ "std:math.nihil";
 @ "std:time.nihil";
 
 a? = 0; l? = 0;
@@ -16,7 +16,7 @@ conta = 0;
 n = A;
 fim = A + L - 1;                     // inclusivo, para não estourar em 2^63 - 1
 * n <= fim && n > 0 {
-    eh_primo(n) { conta = conta + 1; }
+    is_prime(n) { conta = conta + 1; }
     n = n + 1;
 }
 >> "primos em [" + $A + ", " + $fim + "]: " + $conta + "  (" + $(now_ms() - t0) + " ms)\n";

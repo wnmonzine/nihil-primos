@@ -8,7 +8,7 @@
 // Entrada: M (padrão 10^6) e o caminho da imagem (padrão goldbach.ppm).
 //   printf '1000000\nresultados/goldbach.ppm\n' | nihil run src/goldbach.nihil
 
-@ "../lib/real.nihil";
+@ "std:math.nihil";
 
 C2 = 0.6601618158468696;
 LARG = 1000;

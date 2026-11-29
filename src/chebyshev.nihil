@@ -8,7 +8,7 @@
 //
 //   echo 1000000000 | nihil run src/chebyshev.nihil
 
-@ "../lib/real.nihil";
+@ "std:math.nihil";
 
 S = 62500;
 

@@ -5,7 +5,7 @@ sem palavras-chave que compila direto para código de máquina nativo.
 
 ## Como rodar
 
-Requer Nihil **4.18.1** ou mais novo (`nihil version`).
+Requer Nihil **4.19.0** ou mais novo (`nihil version`), que traz a biblioteca `std:math`.
 
 ```sh
 curl -fsSL https://nihil-lang.dev/install.sh | sh
@@ -129,20 +129,23 @@ Desenhando G(n) contra n até 10⁶ (múltiplos de 3 em âmbar):
 
 ## Biblioteca
 
-`lib/aritmetica.nihil` — aritmética modular em 64 bits sem inteiros de 128 bits:
+Os programas usam `std:math.nihil`, a biblioteca padrão de números do Nihil
+(`@ "std:math.nihil";`), que nasceu deste projeto e entrou na linguagem na v4.19.0:
 
-- `mulmod_dup`: multiplicação modular por duplicação (simples, ~63 iterações);
-- `mulhi` + `montmul`: multiplicação de Montgomery (R = 2⁶⁴), com o produto
-  64×64→128 montado em metades de 32 bits e comparação sem sinal emulada;
-- `eh_primo`: Miller-Rabin com as 12 primeiras bases primas, exato até 3,3·10²⁴.
+- `is_prime(n)`: Miller-Rabin com as 12 primeiras bases primas, exato para todo
+  inteiro de 64 bits;
+- `mulmod`, `powmod`: aritmética modular sem estouro até 2⁶³, com o produto de
+  128 bits montado em metades de 32 bits (multiplicação de Montgomery);
+- `sqrt` (arredondamento correto), `ln` (erro ≤ 2 ulp), `isqrt`.
 
-`lib/real.nihil` — `ln(x)` por redução a [1, 2) e série de atanh (erro ≤ 1 ulp).
+Montgomery contra a multiplicação por duplicação, na janela de 10⁶ números
+abaixo de 2⁶³: 1,3 s contra 14,3 s (~11×). A primeira versão de `ln` deste
+projeto perdia até 10 ulp logo abaixo de 1; a da biblioteca padrão corrige isso.
 
-> **Cuidado ao incluir:** no Nihil, locais nunca escondem globais. Se o programa
-> tem uma global `i` ou `k`, os métodos da biblioteca a alteram. Ponha o código
-> principal num método (veja `src/diagonais.nihil`).
-
-Na janela abaixo de 2⁶³, Montgomery leva 1,3 s contra 14,3 s da duplicação (~11×).
+> **Cuidado no Nihil:** locais nunca escondem globais. Se o programa tem uma
+> global `i` ou `k`, um método com uma local de mesmo nome a altera. Por isso o
+> código principal dos programas fica num método (veja `src/diagonais.nihil`);
+> a biblioteca padrão evita o problema nomeando suas locais com `__`.
 
 ## Roteiro
 

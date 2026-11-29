@@ -10,7 +10,7 @@
 // - em cada 10^k, os pares de gêmeos contra a estimativa de Hardy-Littlewood
 //   2·C2·∫ dt / ln² t, com C2 = 0,6601618... (constante dos primos gêmeos).
 
-@ "../lib/real.nihil";
+@ "std:math.nihil";
 
 C2 = 0.6601618158468696;
 S = 62500;                           // ímpares por trecho; 2*S divide 10^k para k >= 6
